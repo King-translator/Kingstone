@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>King’s Translator — Latin to English</title>
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: "Garamond", serif;
+        background: #f5ecd8 url('https://i.imgur.com/3ZQZ8yS.png');
+        background-size: cover;
+        color: #3b1f0f;
+    }
+
+    h1 {
+        text-align: center;
+        font-size: 3rem;
+        margin-top: 30px;
+        color: #7a0000;
+        text-shadow: 1px 1px 0 #d4b46a;
+    }
+
+    .container {
+        width: 90%;
+        max-width: 900px;
+        margin: 40px auto;
+        background: rgba(255, 248, 230, 0.9);
+        border: 3px solid #7a0000;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.2);
+    }
+
+    textarea {
+        width: 100%;
+        height: 180px;
+        background: #fffdf6;
+        border: 2px solid #7a0000;
+        border-radius: 8px;
+        padding: 12px;
+        font-size: 1.2rem;
+        color: #3b1f0f;
+    }
+
+    button {
+        margin-top: 20px;
+        width: 100%;
+        padding: 15px;
+        font-size: 1.4rem;
+        background: #7a0000;
+        color: #f5ecd8;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        box-shadow: 0 0 10px rgba(0,0,0,0.3);
+        transition: 0.2s;
+    }
+
+    button:hover {
+        background: #a30000;
+        transform: scale(1.02);
+    }
+
+    .output-box {
+        margin-top: 25px;
+        padding: 15px;
+        background: #fffdf6;
+        border-left: 5px solid #d4b46a;
+        border-radius: 6px;
+    }
+
+    footer {
+        text-align: center;
+        margin-top: 40px;
+        font-size: 0.9rem;
+        color: #7a0000;
+    }
+</style>
+</head>
+<body>
+
+<h1>King’s Translator</h1>
+
+<div class="container">
+    <label for="latinInput"><strong>Enter Latin Text:</strong></label>
+    <textarea id="latinInput" placeholder="Type or paste Latin here..."></textarea>
+
+    <button onclick="translateText()">Translate</button>
+
+    <div id="literal" class="output-box" style="display:none;"></div>
+    <div id="scholarly" class="output-box" style="display:none;"></div>
+    <div id="notes" class="output-box" style="display:none;"></div>
+</div>
+
+<footer>
+    Powered by King’s Translator • Theological Latin Specialist
+</footer>
+
+<script>
+async function translateText() {
+    const latin = document.getElementById("latinInput").value;
+
+    const response = await fetch("YOUR_COPILOT_ENDPOINT_HERE", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer YOUR_API_KEY_HERE"
+        },
+        body: JSON.stringify({
+            messages: [
+                {
+                    role: "system",
+                    content: "You are a theological Latin translator. Provide: (1) literal translation, (2) polished scholarly translation, (3) notes/analysis."
+                },
+                {
+                    role: "user",
+                    content: latin
+                }
+            ]
+        })
+    });
+
+    const data = await response.json();
+    const text = data.choices?.[0]?.message?.content || "";
+
+    // Parse sections
+    const literal = text.match(/Literal Translation:(.*?)(Scholarly|Notes|$)/s);
+    const scholarly = text.match(/Scholarly Translation:(.*?)(Notes|$)/s);
+    const notes = text.match(/Notes(?:\/Analysis)?:([\s\S]*)/);
+
+    document.getElementById("literal").style.display = "block";
+    document.getElementById("scholarly").style.display = "block";
+    document.getElementById("notes").style.display = "block";
+
+    document.getElementById("literal").innerHTML = "<h3>Literal Translation</h3>" + (literal?.[1] || "No output");
+    document.getElementById("scholarly").innerHTML = "<h3>Scholarly Translation</h3>" + (scholarly?.[1] || "No output");
+    document.getElementById("notes").innerHTML = "<h3>Notes / Analysis</h3>" + (notes?.[1] || "No output");
+}
+</script>
+
+</body>
+</html>
